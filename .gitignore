@@ -1,0 +1,23 @@
+# Python / Odoo
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environnement local
+.env
+.venv/
+venv/
+*.log
+*.sqlite3
+filestore/
+odoo-data/
+postgres-data/
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
