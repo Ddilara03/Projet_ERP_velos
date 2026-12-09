@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_lot_bike_form" model="ir.ui.view">
+        <field name="name">stock.lot.bike.form</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="bike_use" groups="stock.group_stock_manager"/>
+                <field name="bike_condition" groups="stock.group_stock_manager" invisible="not bike_use"/>
+                <field name="bike_condition_note" groups="stock.group_stock_manager" invisible="not bike_use"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

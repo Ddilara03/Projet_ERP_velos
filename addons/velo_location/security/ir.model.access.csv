@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_velo_rental_seller,velo.rental seller,model_velo_rental,group_rental_seller,1,1,1,0
+access_velo_rental_technician,velo.rental technician,model_velo_rental,group_rental_technician,1,1,0,0
+access_stock_lot_rental_seller,stock.lot rental seller,stock.model_stock_lot,group_rental_seller,1,0,0,0
+access_stock_lot_rental_technician,stock.lot rental technician,stock.model_stock_lot,group_rental_technician,1,0,0,0

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_velo_rental_list" model="ir.ui.view">
+        <field name="name">velo.rental.list</field>
+        <field name="model">velo.rental</field>
+        <field name="arch" type="xml">
+            <list string="Locations de vélos">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="lot_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_velo_rental_form" model="ir.ui.view">
+        <field name="name">velo.rental.form</field>
+        <field name="model">velo.rental</field>
+        <field name="arch" type="xml">
+            <form string="Location de vélo">
+                <header>
+                    <button name="action_confirm" type="object" string="Confirmer" class="btn-primary"
+                            groups="velo_location.group_rental_seller" invisible="state != 'draft'"/>
+                    <button name="action_start" type="object" string="Remettre le vélo" class="btn-primary"
+                            groups="velo_location.group_rental_seller" invisible="state != 'confirmed'"/>
+                    <button name="action_return" type="object" string="Enregistrer le retour" class="btn-primary"
+                            groups="velo_location.group_rental_seller" invisible="state != 'ongoing'"/>
+                    <button name="action_approve_inspection" type="object" string="Valider le contrôle" class="btn-primary"
+                            groups="velo_location.group_rental_technician" invisible="state != 'inspection'"/>
+                    <button name="action_request_maintenance" type="object" string="Envoyer en entretien"
+                            groups="velo_location.group_rental_technician" invisible="state != 'inspection'"/>
+                    <button name="action_maintenance_done" type="object" string="Entretien terminé"
+                            groups="velo_location.group_rental_technician" invisible="state != 'maintenance'"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            groups="velo_location.group_rental_seller" invisible="state not in ('draft', 'confirmed')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="partner_id" readonly="state != 'draft'"/>
+                        <field name="lot_id" domain="[('bike_use', '=', 'rental')]" readonly="state != 'draft'"/>
+                        <field name="date_start" readonly="state != 'draft'"/>
+                        <field name="date_end" readonly="state != 'draft'"/>
+                        <field name="actual_departure"/>
+                        <field name="actual_return"/>
+                    </group>
+                    <group string="Constats">
+                        <field name="departure_note" readonly="state != 'confirmed'"/>
+                        <field name="return_note" readonly="state != 'ongoing'"/>
+                        <field name="inspection_note" readonly="state != 'inspection'"
+                               groups="velo_location.group_rental_technician"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_velo_rental" model="ir.actions.act_window">
+        <field name="name">Locations de vélos</field>
+        <field name="res_model">velo.rental</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_velo_rental_root" name="Location vélos" sequence="30"
+              groups="velo_location.group_rental_seller,velo_location.group_rental_technician"/>
+    <menuitem id="menu_velo_rental" name="Locations" parent="menu_velo_rental_root"
+              action="action_velo_rental" sequence="10"/>
+</odoo>
