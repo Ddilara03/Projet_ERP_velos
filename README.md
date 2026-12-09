@@ -23,7 +23,7 @@ Le dépôt cible **Odoo Community 19.0**, comme les exercices techniques du cour
    docker compose ps
    ```
 
-3. Ouvrir [http://localhost:8070](http://localhost:8070). À la première ouverture, créer la base `erp_velos`. Pour cette configuration locale, le mot de passe maître par défaut est `admin` ; choisir ensuite un identifiant et un mot de passe pour l'administrateur de la base.
+3. Ouvrir [http://localhost:8070](http://localhost:8070). À la première ouverture, créer la base `erp_velos`. Odoo affiche un mot de passe maître généré : garder la valeur préremplie et la conserver pour les futures opérations sur les bases. Choisir ensuite un identifiant et un mot de passe distincts pour l'administrateur de la base.
 4. Dans **Applications**, chercher **Vélos — location (prototype)** et l'installer. Si le module n'apparaît pas, activer le mode développeur puis mettre à jour la liste des applications.
 5. Dans les utilisateurs Odoo, attribuer les groupes **Location vélos / Vendeur** et **Location vélos / Technicien**. Un gestionnaire de Stock peut renseigner l'usage **Location** sur la fiche d'un numéro de série.
 
