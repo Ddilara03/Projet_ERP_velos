@@ -13,6 +13,24 @@ Le dépôt cible **Odoo Community 19.0**, comme les exercices techniques du cour
 | `docs/cadrage.md` | Réponses client, périmètre et décisions encore ouvertes |
 | `docs/recette_location.md` | Scénarios de vérification du premier module |
 
+## Démarrer en local (Windows et Docker Desktop)
+
+1. Ouvrir Docker Desktop et attendre que le moteur soit démarré.
+2. Dans PowerShell, se placer dans ce dépôt sur la branche `main`, puis lancer :
+
+   ```powershell
+   docker compose up -d
+   docker compose ps
+   ```
+
+3. Ouvrir [http://localhost:8070](http://localhost:8070). À la première ouverture, créer la base `erp_velos`. Pour cette configuration locale, le mot de passe maître par défaut est `admin` ; choisir ensuite un identifiant et un mot de passe pour l'administrateur de la base.
+4. Dans **Applications**, chercher **Vélos — location (prototype)** et l'installer. Si le module n'apparaît pas, activer le mode développeur puis mettre à jour la liste des applications.
+5. Dans les utilisateurs Odoo, attribuer les groupes **Location vélos / Vendeur** et **Location vélos / Technicien**. Un gestionnaire de Stock peut renseigner l'usage **Location** sur la fiche d'un numéro de série.
+
+Pour lire les journaux : `docker compose logs -f odoo`. Pour arrêter sans effacer les données : `docker compose down`.
+
+Le fichier `compose.yaml` sert au développement local : la base PostgreSQL et les fichiers Odoo sont conservés dans des volumes Docker. Le port local utilisé est `8070` pour éviter de gêner une autre instance Odoo sur `8069`.
+
 ## Pour travailler en groupe
 
 1. Cloner ce dépôt.
