@@ -8,6 +8,10 @@ Ce document reprend les réponses de la première discussion client et les sché
 - Chaque vélo physique possède un numéro de série. Un vélo est destiné soit à la vente, soit à la location ; un changement d'usage est possible. Des vélos d'occasion sont vendus.
 - Le client choisit un vélo précis pour la location. Après chaque retour, un contrôle est obligatoire avant sa remise en disponibilité.
 - Les accessoires peuvent être vendus séparément. Le site ne présente qu'une partie du catalogue, avec livraison ou retrait en magasin.
+- Les vélos passent par les achats et l'entrepôt central avant d'être distribués aux magasins. Les vélos assemblés peuvent utiliser des pièces différentes, sans être fabriqués sur mesure pour un client. Des clients B2B peuvent être à l'étranger.
+- L'état des vélos d'occasion doit être visible. Les tailles et autres critères doivent rester configurables. Une suggestion d'accessoires sur la boutique en ligne est demandée.
+- Les notes d'entretien client indiquent 10 comptables, 1 responsable RH et 200 vendeurs parmi 300 collaborateurs ; le reste (89 par différence) travaille en atelier. Ces effectifs ne suffisent pas à définir les comptes et droits Odoo.
+- Le client souhaite suivre la disponibilité et le taux d'occupation des vélos de location, avec un tableau de bord.
 - Un client dépassant 3 000 € d'achats devient VIP et bénéficie d'une remise de 1 %.
 - Les ventes se répartissent approximativement entre magasin (40 %), B2B (35 %), commerce en ligne (20 %) et location (5 %). La priorité de développement est la location sur Odoo Community.
 
@@ -31,6 +35,9 @@ Ce document reprend les réponses de la première discussion client et les sché
 4. Une location peut-elle contenir plusieurs vélos ? Le retour peut-il se faire dans un autre magasin ?
 5. Qui valide les transferts, les corrections de stock et les remboursements ? Un vendeur voit-il les ventes des autres magasins ?
 6. Quel flux de facturation et quelles règles fiscales seront montrés pour les clients B2B étrangers ?
+7. Quels produits du catalogue seront publiés sur le site et comment les accessoires y seront-ils suggérés ? La taille sera-t-elle un attribut de variante ou un filtre sans variante ?
+8. Quelle formule définit le taux d'occupation, sur quelle période et à quel niveau (vélo, magasin, réseau) ?
+9. Quels droits précis auront les différents types de vendeurs, les techniciens, les comptables, la RH et la direction ? Tous les 300 collaborateurs auront-ils un compte Odoo actif ?
 
 ## Limites techniques actuelles
 

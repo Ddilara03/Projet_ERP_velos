@@ -70,14 +70,14 @@ Le retrait en magasin et l'affichage du stock par entrepôt figurent dans la doc
 | ID | Besoin du client | Point de départ dans Odoo Community 19 | Écart ou essai nécessaire | Proposition à valider |
 | --- | --- | --- | --- | --- |
 | A1 | Caisse dans 10 magasins | **Standard à configurer** : Point de vente, une configuration par magasin à essayer. | Vérifier le stock et les droits de chaque caisse. | Démontrer une caisse avant duplication. |
-| A2 | Site vitrine et boutique en ligne | **Standard à configurer** : Site web et eCommerce [S4][S5]. | Publier une partie du catalogue ; vérifier livraison et retrait. | Choisir les produits visibles en ligne. |
+| A2 | Site vitrine et boutique en ligne | **Standard à configurer** : Site web et eCommerce [S4][S5]. | Publier une partie du catalogue ; vérifier livraison, retrait et suggestion d'accessoires. | Choisir les produits visibles en ligne et les suggestions. |
 | A3 | Devis et ventes B2B | **Standard à configurer** : Ventes et CRM [S6]. | Tester devis → commande → livraison → facture. | Définir un cas B2B représentatif. |
 | A4 | Prix TTC B2C, HT B2B, TVA et exonérations | **Standard à configurer, à vérifier** : listes de prix, taxes et positions fiscales [S7]. | Paramétrage belge et cas étrangers à faire vérifier ; ne pas coder un taux fiscal en dur. | Valider les scénarios fiscaux et les prix de démonstration. |
 | A5 | Leasing / location avec option d'achat B2B | **Écart à étudier** : aucun flux complet dans notre prototype. | Contrat, échéances, option d'achat et écritures restent à définir. | Obtenir les règles commerciales et comptables avant un choix technique. |
 | B1 | Stock central et 10 magasins, par magasin | **Standard à configurer** : entrepôts, emplacements et transferts [S1]. | Choisir la structure des 10 magasins ; essayer un transfert avec numéro de série. | Vue globale et consultation par magasin. |
 | B2 | Stock commun au POS et au site | **Standard à configurer, à vérifier** : applications reliées à la même base et disponibilité eCommerce [S4][S5]. | Mesurer quand la quantité change et empêcher les promesses incompatibles. | Règles de retrait et de rupture. |
 | B3 | Achats fournisseurs et réapprovisionnement | **Standard à configurer** : Achats, fournisseurs et règles de réapprovisionnement [S2]. | Essayer une règle sur une pièce et vérifier la demande de prix créée. | Seuils et fournisseur pilote. |
-| C1 | Assemblage des vélos en pièces | **Standard à configurer** : Fabrication, nomenclature et ordre de fabrication [S3]. | Essayer un vélo fini suivi en série ; vérifier consommation des pièces. | Nomenclature et étapes de montage à présenter. |
+| C1 | Assemblage des vélos en pièces | **Standard à configurer** : Fabrication, nomenclature et ordre de fabrication [S3]. | Essayer un vélo fini suivi en série avec une configuration de pièces variable ; vérifier consommation des pièces. Le client ne demande pas de fabrication sur mesure. | Nomenclature et étapes de montage à présenter. |
 | C2 | SAV, entretiens et historique des réparations | **Standard à essayer** : Réparations suit produit et numéro de série [S8]. **Prototype** : état « entretien » après location. | Relier la fiche client/vélo, le retour, la réparation et sa facturation éventuelle. | Définir garantie, révision, réparation payante et historique attendu. |
 | D1 | Réserver un vélo précis au comptoir | **Prototype réalisé** dans `velo_location`. | Relier chaque numéro de série à son magasin et au stock réel. | Valider ce parcours et son intégration Stock. |
 | D2 | Réserver le même vélo en ligne | **Écart à développer ou adapter**. | Page de choix, disponibilité par période, création sécurisée de réservation. | Valider l'affichage du numéro de série au public. |
@@ -92,6 +92,8 @@ Le retrait en magasin et l'affichage du stock par entrepôt figurent dans la doc
 | T1 | Facturation et comptabilisation du flux complet | **À vérifier dans Community** : Facturation visible dans notre instance ; « Accounting » demande une mise à niveau. | Démontrer une facture et les écritures réellement accessibles, avec localisation belge [S13]. Ne pas promettre les rapports Enterprise. | Définir jusqu'où va la démonstration comptable. |
 | T2 | Accès vendeur, technicien, comptable, direction | **Prototype partiel** : groupes vendeur et technicien pour la location. | Droits sur coûts d'achat, clients, comptes, RH et visibilité entre magasins à tester. | Faire approuver une matrice de droits par rôle. |
 | T3 | Client VIP : plus de 3 000 € d'achats, remise 1 % | **Écart à étudier** : listes de prix standard possibles [S7], calcul automatique du seuil absent de notre module. | Définir l'assiette du seuil et les avoirs/locations inclus. | Valider la règle avant automatisation. |
+| T4 | Vélos d'occasion, taille et critères | **Standard à configurer, à vérifier** : produits, attributs et variantes. | Enregistrer l'état d'un vélo d'occasion et filtrer par taille sans valeurs codées en dur. | Valider les attributs utiles et la représentation d'une unité sérialisée. |
+| T5 | Taux d'occupation de la location | **Écart à étudier** : le prototype conserve les périodes, sans tableau de bord. | Calculer un indicateur sur une période et une portée définies, sans confondre réservation et sortie réelle. | Valider formule, filtres et niveau vélo/magasin/réseau. |
 
 Les mentions « standard » désignent une piste de configuration, **pas une installation déjà faite**. À ce jour, l'instance de test démontre surtout Stock (dépendance du module) et le parcours interne `velo_location`.
 
@@ -107,6 +109,7 @@ Les mentions « standard » désignent une piste de configuration, **pas une ins
 | 2 | Quelles ventes B2B sont exonérées et quels documents doivent en résulter ? | Conditionne les positions fiscales et la démonstration. |
 | 2 | Le seuil VIP de 3 000 € est-il HT ou TTC ? Inclut-il B2B, locations et avoirs ? | Évite une remise automatique erronée. |
 | 2 | Qui peut voir prix d'achat, comptabilité, données clients, candidatures et autres magasins ? | Conditionne les groupes et règles d'accès. |
+| 2 | Comment calculer le taux d'occupation des vélos et quelles vues globales/par magasin attend-on ? | Conditionne le rapport et les données de location à conserver. |
 | 3 | Quel scénario de leasing/option d'achat doit réellement être démontré ? | Permet de limiter ce développement coûteux à un cas défini. |
 
 ### Développements candidats à soumettre au professeur
