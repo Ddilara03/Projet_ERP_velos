@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import ValidationError
 from odoo.tests.common import TransactionCase
 
@@ -37,25 +40,35 @@ class TestRental(TransactionCase):
         self.assertEqual(adjacent.state, "confirmed")
 
     def test_return_needs_technician_inspection(self):
-        rental = self._rental("2026-12-10 09:00:00", "2026-12-12 09:00:00")
+        now = fields.Datetime.now()
+        start = now - timedelta(minutes=5)
+        end = now + timedelta(days=1)
+        rental = self._rental(start, end)
         rental.action_confirm()
         rental.departure_note = "Bon état"
         rental.action_start()
-        other = self._rental("2026-12-13 09:00:00", "2026-12-14 09:00:00")
-        other.action_confirm()
         rental.return_note = "Retour sans défaut apparent"
         rental.action_return()
         self.assertEqual(rental.state, "inspection")
-        other.departure_note = "Bon état"
+        other = self._rental(start, end)
         with self.assertRaises(ValidationError):
-            other.action_start()
-        another = self._rental("2026-12-15 09:00:00", "2026-12-16 09:00:00")
-        with self.assertRaises(ValidationError):
-            another.action_confirm()
+            other.action_confirm()
         rental.inspection_note = "Contrôle conforme"
         rental.action_approve_inspection()
+        other.action_confirm()
+        other.departure_note = "Bon état"
         other.action_start()
         self.assertEqual(other.state, "ongoing")
+
+    def test_departure_before_planned_start_is_rejected(self):
+        now = fields.Datetime.now()
+        rental = self._rental(now + timedelta(days=20), now + timedelta(days=21))
+        rental.action_confirm()
+        rental.departure_note = "Bon état"
+        with self.assertRaisesRegex(ValidationError, "période prévue"):
+            rental.action_start()
+        self.assertEqual(rental.state, "confirmed")
+        self.assertFalse(rental.actual_departure)
 
     def test_sales_bike_cannot_be_reserved(self):
         self.lot.bike_use = "sale"

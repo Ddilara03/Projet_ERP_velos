@@ -114,11 +114,17 @@ class VeloRental(models.Model):
             self._check_bike_and_availability()
             self._check_no_pending_inspection()
         elif target == "ongoing":
+            departure_time = fields.Datetime.now()
+            if not self.date_start <= departure_time < self.date_end:
+                raise ValidationError(_(
+                    "Le départ doit avoir lieu pendant la période prévue. "
+                    "Vérifiez les dates de la location."
+                ))
             self._check_bike_and_availability()
             self._check_no_pending_inspection()
             if not (vals.get("departure_note") or self.departure_note):
                 raise ValidationError(_("Renseignez l'état du vélo au départ."))
-            vals["actual_departure"] = fields.Datetime.now()
+            vals["actual_departure"] = departure_time
         elif target == "inspection" and self.state == "ongoing":
             if not (vals.get("return_note") or self.return_note):
                 raise ValidationError(_("Renseignez l'état du vélo au retour."))
