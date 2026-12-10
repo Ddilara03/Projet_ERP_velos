@@ -11,6 +11,7 @@ Le dépôt cible **Odoo Community 19.0**, comme les exercices techniques du cour
 | `addons/velo_base/` | Point de départ des futurs développements Odoo |
 | `addons/velo_location/` | Réservation d'un vélo sérialisé et contrôle après retour |
 | `docs/cadrage.md` | Réponses client, périmètre et décisions encore ouvertes |
+| `docs/gap_analysis.md` | Première matrice de couverture, flux et questions à valider avec le client |
 | `docs/recette_location.md` | Scénarios de vérification du premier module |
 
 ## Démarrer en local (Windows et Docker Desktop)
