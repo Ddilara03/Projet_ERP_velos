@@ -23,6 +23,10 @@ class TestRentalWebsite(HttpCase):
         })
         self.env["stock.quant"]._update_available_quantity(product, warehouse.lot_stock_id, 1, lot_id=lot)
         service = self.env["product.product"].create({"name": "Service location web", "type": "service"})
+        service.taxes_id = self.env["account.tax"].create({
+            "name": "Taxe de test web", "type_tax_use": "sale", "amount_type": "percent", "amount": 20,
+            "price_include_override": "tax_excluded",
+        })
         self.env["velo.rental.rate"].create({
             "warehouse_id": warehouse.id, "website_id": website.id, "timezone": "UTC",
             "storefront_currency_id": self.env.ref("base.EUR").id,
@@ -41,6 +45,8 @@ class TestRentalWebsite(HttpCase):
         self.assertEqual(public.status_code, 200, public.text[:500])
         self.assertIn("Vélo web test", public.text)
         self.assertIn("Se connecter pour réserver", public.text)
+        self.assertIn("38.40", public.text)
+        self.assertIn("TTC", public.text)
 
         self.authenticate(portal.login, portal.login)
         page = self.url_open(url, timeout=60)
@@ -51,6 +57,7 @@ class TestRentalWebsite(HttpCase):
         result = self.url_open("/location-velos/reserver", data=payload, timeout=60)
         self.assertEqual(result.status_code, 200, result.text[:500])
         self.assertIn("Réservation confirmée", result.text)
+        self.assertIn("38.40", result.text)
 
         rentals = self.env["velo.rental"]
         booking = rentals.search([("lot_id", "=", lot.id)])

@@ -8,6 +8,7 @@
                     Échappée Vélo
                 </a>
                 <nav aria-label="Navigation location">
+                    <a t-if="request.website.homepage_url != '/location-velos'" href="/">Accueil du site</a>
                     <a href="/location-velos#velos">Les vélos</a>
                     <a href="/location-velos#retrait">Retrait et retour</a>
                 </nav>
@@ -75,6 +76,7 @@
                         <div t-if="bikes" class="velo-grid">
                             <article t-foreach="bikes" t-as="bike" class="velo-product">
                                 <t t-set="product" t-value="bike.product_id"/>
+                                <t t-set="price" t-value="display_price(bike)"/>
                                 <img t-if="product.image_512" class="velo-product-image" t-att-src="'/location-velos/photo/%s' % product.id"
                                      t-att-alt="product.name" width="960" height="640" loading="lazy"/>
                                 <div class="velo-product-body">
@@ -84,9 +86,8 @@
                                     <p class="velo-product-specs" t-if="product.rental_features" t-esc="product.rental_features"/>
                                     <div class="velo-product-end">
                                         <p class="velo-product-price">
-                                            <strong t-esc="display_price(bike)"/>
-                                            <span t-if="days">HT pour votre séjour</span>
-                                            <span t-else="">HT / jour</span>
+                                            <strong t-esc="price['amount']"/>
+                                            <span><t t-esc="price['label']"/> <t t-if="days">pour la période</t><t t-else="">/ jour</t></span>
                                         </p>
                                         <a t-if="not days" class="velo-button velo-button-outline" href="#dates">Choisir mes dates</a>
                                         <a t-elif="is_visitor" class="velo-button" t-att-href="login_path">Se connecter pour réserver</a>
@@ -139,7 +140,7 @@
                         <h1>Réservation confirmée</h1>
                         <p>Gardez la référence <strong t-esc="booking.name"/> pour le retrait en magasin.</p>
                         <p><span t-esc="booking.lot_id.product_id.name"/> · <span t-esc="rate.storefront_name or rate.warehouse_id.name"/></p>
-                        <p>Location <strong t-esc="price"/> HT · Caution au comptoir <strong t-esc="deposit"/></p>
+                        <p>Location <strong t-esc="price"/> <span t-esc="tax_label"/> · Caution au comptoir <strong t-esc="deposit"/></p>
                     </t>
                     <a t-att-href="return_path" class="velo-button velo-button-outline">Revenir aux vélos</a>
                 </div>

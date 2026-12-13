@@ -22,6 +22,7 @@ class VeloRental(models.Model):
     departure_note = fields.Text(string="État au départ")
     return_note = fields.Text(string="État au retour")
     inspection_note = fields.Text(string="Conclusion du contrôle")
+    inspection_history = fields.Text("Historique des contrôles", readonly=True, copy=False)
     rate_currency_id = fields.Many2one("res.currency", readonly=True, copy=False)
     currency_id = fields.Many2one("res.currency", compute="_compute_currency")
     billed_days = fields.Integer("Jours facturés", readonly=True, copy=False)
@@ -53,7 +54,7 @@ class VeloRental(models.Model):
         return {
             "actual_departure", "actual_return", "billed_days", "rental_price", "deposit_amount",
             "deposit_received_at", "deposit_returned_at", "invoice_id", "rental_product_id",
-            "damage_product_id", "rate_currency_id",
+            "damage_product_id", "rate_currency_id", "inspection_history",
         }
 
     @api.depends("rate_currency_id", "company_id.currency_id")
@@ -86,10 +87,15 @@ class VeloRental(models.Model):
         if self.lot_id and self.lot_id not in self.available_lot_ids:
             self.lot_id = False
 
-    @api.depends("warehouse_id", "company_id")
+    @api.depends("warehouse_id", "company_id", "date_start", "date_end")
     def _compute_available_lot_ids(self):
         for rental in self:
-            rental.available_lot_ids = rental._stock_bikes(rental.warehouse_id)
+            if not (rental.date_start and rental.date_end and rental.date_start < rental.date_end):
+                rental.available_lot_ids = self.env["stock.lot"]
+                continue
+            lots = rental._stock_bikes(rental.warehouse_id)
+            blocked = rental._blocked_bikes(lots, rental.date_start, rental.date_end, exclude_id=rental._origin.id)
+            rental.available_lot_ids = lots - blocked.lot_id.with_env(lots.env)
 
     @api.model
     def _stock_bikes(self, warehouse, lot=None, require_free=True):
@@ -119,6 +125,24 @@ class VeloRental(models.Model):
             "&", ("state", "in", ["confirmed", "ongoing"]),
             "&", ("date_start", "<", end), ("date_end", ">", start),
         ])
+
+    @api.model
+    def _service_price(self, product, amount, company, currency, partner=False):
+        """Interpret the rental grid as tax excluded and use the service's Odoo taxes."""
+        taxes = product.sudo().taxes_id._filter_taxes_by_company(company)
+        configured = bool(taxes)
+        position = self.env["account.fiscal.position"].sudo().with_company(company)._get_fiscal_position(partner)
+        if position:
+            taxes = position.map_tax(taxes)
+        totals = taxes.with_company(company).compute_all(
+            amount, currency=currency, product=product, partner=partner or None, handle_price_include=False,
+        )
+        # Invoice lines expect the input price to already include only taxes configured as included.
+        included = sum(item["amount"] for item in totals["taxes"] if item["price_include"])
+        return {
+            "tax_ids": taxes.ids, "taxes_configured": configured, "total": totals["total_included"],
+            "invoice_unit": currency.round(amount + included),
+        }
 
     def _require_role(self, group):
         if not (self.env.su or self.env.user.has_group("base.group_system")
@@ -222,21 +246,26 @@ class VeloRental(models.Model):
                 raise ValidationError(_("Ce vélo est déjà sorti en location."))
             if self.deposit_amount and not self.deposit_received_at:
                 raise ValidationError(_("Enregistrez la réception de la caution avant le départ."))
-            if not (vals.get("departure_note") or self.departure_note):
+            if not (vals.get("departure_note", self.departure_note) or "").strip():
                 raise ValidationError(_("Renseignez l'état du vélo au départ."))
             vals["actual_departure"] = departure_time
         elif target == "inspection" and self.state == "ongoing":
-            if not (vals.get("return_note") or self.return_note):
+            if not (vals.get("return_note", self.return_note) or "").strip():
                 raise ValidationError(_("Renseignez l'état du vélo au retour."))
             vals["actual_return"] = fields.Datetime.now()
             vals["inspection_note"] = False
         elif target == "inspection":
             vals["inspection_note"] = False
         elif target in ("done", "maintenance"):
-            if not (vals.get("inspection_note") or self.inspection_note):
+            note = (vals.get("inspection_note", self.inspection_note) or "").strip()
+            if not note:
                 raise ValidationError(_("Renseignez la conclusion du contrôle."))
-            if vals.get("damage_amount", self.damage_amount) and not (vals.get("damage_note") or self.damage_note):
+            if vals.get("damage_amount", self.damage_amount) and not (vals.get("damage_note", self.damage_note) or "").strip():
                 raise ValidationError(_("Précisez le motif des dégâts avant de chiffrer leur facturation."))
+            decision = _("Envoyé en entretien") if target == "maintenance" else _("Contrôle validé")
+            timestamp = fields.Datetime.to_string(fields.Datetime.now())
+            entry = "%s UTC — %s — %s\n%s" % (timestamp, self.env.user.name, decision, note)
+            vals["inspection_history"] = "\n\n".join(filter(None, (self.inspection_history, entry)))
         return super().write(vals)
 
     def action_confirm(self):
@@ -289,27 +318,29 @@ class VeloRental(models.Model):
 
     def action_invoice(self):
         self.ensure_one()
-        self._require_role("velo_location.group_rental_seller")
-        self.check_access("write")
+        self._require_role("account.group_account_invoice")
+        self.check_access("read")
         self.lot_id._lock_rental_stock()
         if self.state != "done" or not self.rental_product_id:
             raise ValidationError(_("Terminez une location tarifée avant de la facturer."))
         if not self.invoice_id:
-            lines = [fields.Command.create({
-                "product_id": self.rental_product_id.id, "name": _("Location %s", self.name),
-                "quantity": 1, "price_unit": self.rental_price,
-            })]
+            items = [(self.rental_product_id, self.rental_price, _("Location %s", self.name))]
             if self.damage_amount:
+                items.append((self.damage_product_id, self.damage_amount, _("Dégâts : %s", self.damage_note)))
+            lines = []
+            for product, amount, description in items:
+                price = self._service_price(product, amount, self.company_id, self.currency_id, self.partner_id)
                 lines.append(fields.Command.create({
-                    "product_id": self.damage_product_id.id, "name": _("Dégâts : %s", self.damage_note),
-                    "quantity": 1, "price_unit": self.damage_amount,
+                    "product_id": product.id, "name": description, "quantity": 1,
+                    "price_unit": price["invoice_unit"], "tax_ids": [fields.Command.set(price["tax_ids"])],
                 }))
             invoice = self.env["account.move"].with_company(self.company_id).create({
                 "move_type": "out_invoice", "partner_id": self.partner_id.id,
                 "invoice_origin": self.name, "invoice_date": fields.Date.context_today(self), "invoice_line_ids": lines,
                 "currency_id": self.currency_id.id,
             })
-            super().write({"invoice_id": invoice.id})
+            # Accounting users can read the reservation and link the invoice through this action.
+            super(VeloRental, self.sudo()).write({"invoice_id": invoice.id})
         return {
             "type": "ir.actions.act_window", "res_model": "account.move", "view_mode": "form",
             "res_id": self.invoice_id.id,

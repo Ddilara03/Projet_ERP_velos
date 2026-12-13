@@ -92,10 +92,5 @@ if not menus.search_count([("website_id", "=", website.id), ("url", "=", "/locat
         "name": "Louer un vélo", "url": "/location-velos", "website_id": website.id,
         "parent_id": website.menu_id.id, "sequence": 30,
     })
-if website.name == "My Website":
-    website.name = "Échappée Vélo"
-    if "homepage_url" in website._fields and website.homepage_url in (False, "/"):
-        website.homepage_url = "/location-velos"
-
 env.cr.commit()
 print(f"SITE /location-velos | magasin={rate.storefront_name} | devise={rate.currency_id.name}")

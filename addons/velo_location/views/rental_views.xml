@@ -54,14 +54,18 @@
                         <field name="company_id" invisible="1"/>
                         <field name="warehouse_id" required="state == 'draft'" readonly="state != 'draft'"/>
                         <field name="available_lot_ids" invisible="1"/>
+                        <field name="date_start" readonly="state != 'draft'"/>
+                        <field name="date_end" readonly="state != 'draft'"/>
                         <field name="lot_id" domain="[('id', 'in', available_lot_ids)]" readonly="state != 'draft'"
                                options="{'no_create': True}"/>
                         <field name="channel" readonly="1"/>
-                        <field name="date_start" readonly="state != 'draft'"/>
-                        <field name="date_end" readonly="state != 'draft'"/>
                         <field name="actual_departure"/>
                         <field name="actual_return"/>
                     </group>
+                    <div class="alert alert-warning" role="status"
+                         invisible="state != 'draft' or not warehouse_id or not date_start or not date_end or available_lot_ids">
+                        Aucun vélo disponible dans ce magasin pour les dates choisies.
+                    </div>
                     <group string="Constats">
                         <field name="departure_note" readonly="state != 'confirmed'"/>
                         <field name="return_note" readonly="state != 'ongoing'"/>
@@ -71,6 +75,7 @@
                                groups="velo_location.group_rental_technician"/>
                         <field name="damage_note" readonly="state != 'inspection'"
                                groups="velo_location.group_rental_technician"/>
+                        <field name="inspection_history" invisible="not inspection_history"/>
                     </group>
                     <group string="Prix et caution" invisible="state == 'draft'">
                         <field name="currency_id" invisible="1"/>
@@ -98,7 +103,7 @@
     </record>
 
     <menuitem id="menu_velo_rental_root" name="Location vélos" sequence="30"
-              groups="velo_location.group_rental_seller,velo_location.group_rental_technician"/>
+              groups="velo_location.group_rental_seller,velo_location.group_rental_technician,account.group_account_invoice"/>
     <menuitem id="menu_velo_rental" name="Locations" parent="menu_velo_rental_root"
               action="action_velo_rental" sequence="10"/>
 </odoo>

@@ -68,6 +68,8 @@ class VeloRentalWebsite(http.Controller):
         days = None
         start = end = None
         error = ""
+        is_visitor = request.env.user._is_public()
+        customer = False if is_visitor else request.env.user.partner_id.sudo()
         if rate and (debut or fin):
             try:
                 start, end = self._period(rate, debut, fin)
@@ -84,12 +86,16 @@ class VeloRentalWebsite(http.Controller):
                 _days, price = rate._quote(start, end, bike.product_id)
             else:
                 price = rate.currency_id.round(rate.day_price * bike.product_id.rental_price_factor)
-            return money(price)
+            amounts = rental._service_price(rate.rental_product_id, price, rate.company_id, rate.currency_id, customer)
+            return {
+                "amount": money(amounts["total"]),
+                "label": _("TTC") if amounts["taxes_configured"] else _("HT"),
+            }
 
         return request.render("velo_location.website_rental", {
             "rates": rates, "rate": rate, "bikes": bikes, "error": error, "debut": debut, "fin": fin,
             "days": days, "display_price": display_price, "money": money,
-            "is_visitor": request.env.user._is_public(),
+            "is_visitor": is_visitor,
             "is_staff": request.env.user._is_internal(),
             "login_path": "/web/login?" + urlencode({
                 "redirect": "/location-velos?" + urlencode({"magasin": magasin, "debut": debut, "fin": fin}),
@@ -120,9 +126,13 @@ class VeloRentalWebsite(http.Controller):
                     "magasin": magasin, "debut": debut, "fin": fin,
                 }),
             }, status=409)
+        price = booking._service_price(
+            booking.rental_product_id, booking.rental_price, booking.company_id, booking.currency_id, booking.partner_id,
+        )
         return request.render("velo_location.website_rental_result", {
             "booking": booking, "rate": rate,
-            "price": format_amount(request.env, booking.rental_price, booking.currency_id),
+            "price": format_amount(request.env, price["total"], booking.currency_id),
+            "tax_label": _("TTC") if price["taxes_configured"] else _("HT"),
             "deposit": format_amount(request.env, booking.deposit_amount, booking.currency_id),
             "return_path": "/location-velos",
         })

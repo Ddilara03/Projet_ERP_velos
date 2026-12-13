@@ -22,9 +22,9 @@ Ce document reprend les réponses de la première discussion client et les sché
 | Produits et numéros de série | Produits et Stock Odoo ; `stock.lot` pour l'unité physique | Module `velo_location` : usage du vélo et contrôle du numéro de série |
 | Achat central et transfert magasin | Achats, Stock, entrepôts et emplacements | Configuration à réaliser et tester |
 | Vente POS, devis B2B, commerce en ligne | Modules Community à examiner sur l'instance de cours | GAP analysis et configuration à réaliser |
-| Réservation d'un vélo précis | Module `velo_location` | Premier parcours interne, sans mouvement de stock |
-| Retour et contrôle obligatoire | Module `velo_location` | Premier parcours interne |
-| Tarifs, caution, dégâts, factures | À décider avec le client puis relier à la facturation | Hors de ce premier parcours |
+| Réservation d'un vélo précis | Numéro de série, stock par magasin, page Site Web et module `velo_location` | Même calendrier au comptoir et en ligne. Testé au magasin pilote. |
+| Retour et contrôle obligatoire | Module `velo_location` | Constats de départ et de retour, blocage jusqu'au contrôle et historique des décisions. |
+| Tarifs, caution, dégâts et factures | Grille sur mesure, références de caution et facture standard Odoo | Parcours prêt à démontrer avec les règles d'exemple. Modalités commerciales et traitement final à valider. |
 | VIP et remise de 1 % | Règle à préciser avant automatisation | Hors de ce premier parcours |
 
 ## Questions à faire valider
@@ -42,3 +42,5 @@ Ce document reprend les réponses de la première discussion client et les sché
 ## Limites techniques actuelles
 
 La location vérifie le stock du magasin, bloque les sorties incompatibles lors de leur validation dans Inventaire et sérialise les opérations sur le numéro de série. La réservation n'effectue pas de transfert et la caution est suivie par références de réception et de restitution. Le périmètre de déploiement, les règles commerciales et le traitement comptable définitif de la caution restent à valider. Voir le [guide de location](recette_location.md).
+
+Les dix points de vente et la centrale sont une exigence de l'énoncé. Le magasin pilote est le jeu de données utilisé pour éprouver ce parcours. L'extension du réseau dépend des magasins et des stocks que l'équipe configure dans Inventaire. La boutique de vente et les commandes eCommerce appartiennent au volet A. La page de réservation reste rattachée au volet D.

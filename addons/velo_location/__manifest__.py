@@ -1,7 +1,7 @@
 {
     "name": "Location de vélos",
     "summary": "Réservation au comptoir et sur le site, stock, retour et facturation",
-    "version": "19.0.3.0.0",
+    "version": "19.0.3.1.0",
     "category": "Services",
     "license": "LGPL-3",
     "depends": ["stock", "website", "account"],

@@ -44,9 +44,11 @@ class TestRental(TransactionCase):
         first = self._rental("2026-12-10 09:00:00", "2026-12-12 09:00:00")
         first.action_confirm()
         second = self._rental("2026-12-11 09:00:00", "2026-12-13 09:00:00")
+        self.assertNotIn(self.lot, second.available_lot_ids)
         with self.assertRaises(ValidationError):
             second.action_confirm()
         adjacent = self._rental("2026-12-12 09:00:00", "2026-12-14 09:00:00")
+        self.assertIn(self.lot, adjacent.available_lot_ids)
         adjacent.action_confirm()
         self.assertEqual(adjacent.state, "confirmed")
 
@@ -64,8 +66,15 @@ class TestRental(TransactionCase):
         other = self._rental(start, end)
         with self.assertRaises(ValidationError):
             other.action_confirm()
+        rental.inspection_note = "Frein à régler"
+        rental.action_request_maintenance()
+        self.assertIn("Frein à régler", rental.inspection_history)
+        rental.action_maintenance_done()
+        self.assertFalse(rental.inspection_note)
         rental.inspection_note = "Contrôle conforme"
         rental.action_approve_inspection()
+        self.assertIn("Frein à régler", rental.inspection_history)
+        self.assertIn("Contrôle conforme", rental.inspection_history)
         other.action_confirm()
         other.departure_note = "Bon état"
         other.action_start()
@@ -156,3 +165,20 @@ class TestRental(TransactionCase):
         })
         report.action_compute()
         self.assertEqual((report.bike_count, report.rented_hours, report.occupancy), (1, 1, 25))
+
+    def test_tax_included_price_keeps_grid_amount_as_subtotal(self):
+        tax = self.env["account.tax"].create({
+            "name": "Taxe de test",
+            "type_tax_use": "sale",
+            "amount_type": "percent",
+            "amount": 20,
+            "price_include_override": "tax_included",
+        })
+        service = self.rate.rental_product_id
+        service.taxes_id = tax
+        price = self.env["velo.rental"]._service_price(
+            service, 25, self.env.company, self.rate.currency_id, self.partner,
+        )
+        self.assertEqual((price["total"], price["invoice_unit"], price["tax_ids"]), (30, 30, tax.ids))
+        invoice_amounts = tax.compute_all(price["invoice_unit"], currency=self.rate.currency_id)
+        self.assertEqual((invoice_amounts["total_excluded"], invoice_amounts["total_included"]), (25, 30))
