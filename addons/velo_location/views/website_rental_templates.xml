@@ -1,96 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <template id="rental_store_header" name="Navigation location">
+        <header class="velo-store-nav">
+            <div class="velo-store-shell velo-store-nav-inner">
+                <a class="velo-brand" href="/location-velos">
+                    <span class="velo-brand-mark" aria-hidden="true">É</span>
+                    Échappée Vélo
+                </a>
+                <nav aria-label="Navigation location">
+                    <a href="/location-velos#velos">Les vélos</a>
+                    <a href="/location-velos#retrait">Retrait et retour</a>
+                </nav>
+                <a t-if="request.env.user._is_public()" class="velo-nav-account" href="/web/login?redirect=/location-velos">Se connecter</a>
+                <a t-elif="request.env.user._is_internal()" class="velo-nav-account" href="/odoo">Espace Odoo</a>
+                <a t-else="" class="velo-nav-account" href="/my">Mon compte</a>
+            </div>
+        </header>
+    </template>
+
     <template id="website_rental" name="Location de vélos">
         <t t-call="website.layout">
-            <main id="wrap">
-                <section class="container py-5">
-                    <h1>Louer un vélo</h1>
-                    <p class="lead">Choisissez votre magasin et vos dates pour voir les vélos disponibles.</p>
-                    <t t-if="rates">
-                        <form method="get" action="/location-velos" class="row g-3 align-items-end mb-4">
-                            <div class="col-md-3">
-                                <label for="rental-store" class="form-label">Magasin</label>
+            <t t-set="title">Location de vélos à Bruxelles | Échappée Vélo</t>
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <div id="wrap" class="velo-storefront">
+                <t t-call="velo_location.rental_store_header"/>
+                <div class="velo-store-shell">
+                    <section class="velo-hero">
+                        <div class="velo-hero-copy">
+                            <p class="velo-kicker">Location de vélos · Bruxelles</p>
+                            <h1>À Bruxelles,<br/>à vélo.</h1>
+                            <p class="velo-hero-lead">Un vélo pour traverser la ville, explorer les chemins ou rouler un peu plus loin. Réservez en ligne et récupérez-le en magasin.</p>
+                            <a class="velo-button" href="#velos">Découvrir les vélos <span aria-hidden="true">↓</span></a>
+                        </div>
+                        <img class="velo-hero-image" src="/velo_location/static/src/img/rental-hero.webp" alt="Vélo de ville vert devant un commerce de quartier" width="1440" height="960" fetchpriority="high"/>
+                    </section>
+
+                    <section class="velo-search-panel" id="dates" aria-labelledby="rental-search-title">
+                        <h2 id="rental-search-title">Quand voulez-vous rouler ?</h2>
+                        <form t-if="rates" method="get" action="/location-velos#velos" class="velo-search">
+                            <div>
+                                <label for="rental-store">Magasin</label>
                                 <select id="rental-store" name="magasin" class="form-select" required="required">
                                     <option value="" t-att-selected="not rate">Choisir un magasin</option>
                                     <option t-foreach="rates" t-as="choice" t-att-value="choice.warehouse_id.id"
-                                            t-att-selected="choice == rate" t-esc="choice.warehouse_id.name"/>
+                                            t-att-selected="choice == rate" t-esc="choice.storefront_name or choice.warehouse_id.name"/>
                                 </select>
                             </div>
-                            <div class="col-md-3">
-                                <label for="rental-start" class="form-label">Départ</label>
+                            <div>
+                                <label for="rental-start">Départ</label>
                                 <input id="rental-start" name="debut" type="datetime-local" t-att-value="debut"
                                        class="form-control" required="required"/>
                             </div>
-                            <div class="col-md-3">
-                                <label for="rental-end" class="form-label">Retour</label>
+                            <div>
+                                <label for="rental-end">Retour</label>
                                 <input id="rental-end" name="fin" type="datetime-local" t-att-value="fin"
                                        class="form-control" required="required"/>
                             </div>
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-primary w-100">Voir les disponibilités</button>
-                            </div>
+                            <button type="submit" class="velo-button">Voir les disponibilités</button>
                         </form>
-                        <p t-if="error" class="alert alert-warning" role="alert" t-esc="error"/>
-                        <t t-if="rate">
-                            <p class="text-muted">Horaires du magasin · <span t-esc="rate.timezone"/></p>
-                            <h2 class="h4 mt-4" t-if="days">Vélos disponibles</h2>
-                            <h2 class="h4 mt-4" t-else="">Le parc du magasin</h2>
-                            <p>
-                                Jour <strong t-esc="money(rate.day_price)"/> ·
-                                Semaine <strong t-esc="money(rate.week_price)"/> ·
-                                30 jours <strong t-esc="money(rate.month_price)"/> hors taxes
-                            </p>
-                            <p t-if="not bikes">Aucun vélo trouvé pour ce magasin et cette période.</p>
-                            <div class="row g-3" t-if="bikes">
-                                <div class="col-md-6 col-lg-4" t-foreach="bikes" t-as="bike">
-                                    <article class="card h-100">
-                                        <div class="card-body d-flex flex-column">
-                                            <h3 class="h5" t-esc="bike.product_id.name"/>
-                                            <p class="text-muted" t-esc="bike.name"/>
-                                            <p t-if="days" class="mb-1">
-                                                <strong t-esc="price_label"/> hors taxes
-                                                pour <span t-esc="days"/> jour(s) facturé(s)
-                                            </p>
-                                            <p class="mb-3">Caution <span t-esc="money(rate.deposit_amount)"/></p>
-                                            <a t-if="days and is_visitor" class="mt-auto btn btn-outline-primary"
-                                               t-att-href="login_path">Se connecter pour réserver</a>
-                                            <form t-if="days and not is_visitor" method="post" class="mt-auto"
-                                                  action="/location-velos/reserver">
-                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                                                <input type="hidden" name="magasin" t-att-value="rate.warehouse_id.id"/>
-                                                <input type="hidden" name="debut" t-att-value="debut"/>
-                                                <input type="hidden" name="fin" t-att-value="fin"/>
-                                                <input type="hidden" name="velo" t-att-value="bike.id"/>
-                                                <button type="submit" class="btn btn-outline-primary w-100">Réserver ce vélo</button>
-                                            </form>
-                                        </div>
-                                    </article>
-                                </div>
+                        <p t-else="" class="velo-notice">Les réservations en ligne ne sont pas encore ouvertes.</p>
+                        <p t-if="error" class="velo-notice" role="alert" t-esc="error"/>
+                    </section>
+
+                    <section id="velos" class="velo-catalog">
+                        <div class="velo-section-heading">
+                            <div>
+                                <h2 t-if="days">Vélos disponibles</h2>
+                                <h2 t-else="">Le parc du magasin</h2>
+                                <p t-if="rate" t-esc="rate.storefront_name or rate.warehouse_id.name"/>
                             </div>
-                        </t>
-                    </t>
-                    <p t-else="" class="alert alert-info">La réservation en ligne n'est pas encore ouverte sur ce site.</p>
-                </section>
-            </main>
+                            <p t-if="days" class="velo-period">Pour <strong t-esc="days"/> jour(s) de location</p>
+                        </div>
+                        <div t-if="bikes" class="velo-grid">
+                            <article t-foreach="bikes" t-as="bike" class="velo-product">
+                                <t t-set="product" t-value="bike.product_id"/>
+                                <img t-if="product.image_512" class="velo-product-image" t-att-src="'/location-velos/photo/%s' % product.id"
+                                     t-att-alt="product.name" width="960" height="640" loading="lazy"/>
+                                <div class="velo-product-body">
+                                    <p class="velo-product-type" t-if="product.rental_family" t-esc="product.rental_family"/>
+                                    <h3 t-esc="product.name"/>
+                                    <p class="velo-product-description" t-if="product.rental_summary" t-esc="product.rental_summary"/>
+                                    <p class="velo-product-specs" t-if="product.rental_features" t-esc="product.rental_features"/>
+                                    <div class="velo-product-end">
+                                        <p class="velo-product-price">
+                                            <strong t-esc="display_price(bike)"/>
+                                            <span t-if="days">HT pour votre séjour</span>
+                                            <span t-else="">HT / jour</span>
+                                        </p>
+                                        <a t-if="not days" class="velo-button velo-button-outline" href="#dates">Choisir mes dates</a>
+                                        <a t-elif="is_visitor" class="velo-button" t-att-href="login_path">Se connecter pour réserver</a>
+                                        <form t-else="" method="post" action="/location-velos/reserver">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="magasin" t-att-value="rate.warehouse_id.id"/>
+                                            <input type="hidden" name="debut" t-att-value="debut"/>
+                                            <input type="hidden" name="fin" t-att-value="fin"/>
+                                            <input type="hidden" name="velo" t-att-value="bike.id"/>
+                                            <button type="submit" class="velo-button">Réserver ce vélo</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                        <div t-elif="rate" class="velo-empty">
+                            <p t-if="days">Aucun vélo n’est disponible pour ce créneau.</p>
+                            <p t-else="">Aucun vélo ne peut être réservé en ligne dans ce magasin pour le moment.</p>
+                            <a href="#dates">Changer le magasin ou les dates</a>
+                        </div>
+                    </section>
+
+                    <section id="retrait" class="velo-pickup">
+                        <h2>Retrait et retour en magasin</h2>
+                        <ol>
+                            <li><strong>Réservez votre vélo</strong><span>Choisissez vos dates puis gardez la référence de réservation.</span></li>
+                            <li><strong>Récupérez-le au comptoir</strong><span>On vérifie ensemble l’état du vélo avant votre départ.</span></li>
+                            <li><strong>Rapportez-le après votre sortie</strong><span>La caution est restituée après le contrôle du vélo.</span></li>
+                        </ol>
+                        <p t-if="rate and rate.deposit_amount" class="velo-pickup-deposit">Caution de <strong t-esc="money(rate.deposit_amount)"/> par vélo, à déposer en magasin.</p>
+                    </section>
+                </div>
+                <footer class="velo-store-footer"><div class="velo-store-shell">Échappée Vélo · Location à Bruxelles</div></footer>
+            </div>
         </t>
     </template>
+
     <template id="website_rental_result" name="Résultat de la réservation">
         <t t-call="website.layout">
-            <main id="wrap">
-                <section class="container py-5">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <div id="wrap" class="velo-storefront">
+                <t t-call="velo_location.rental_store_header"/>
+                <div class="velo-store-shell velo-result">
                     <t t-if="error">
                         <h1>Réservation indisponible</h1>
-                        <p class="alert alert-warning" role="alert" t-esc="error"/>
+                        <p class="velo-notice" role="alert" t-esc="error"/>
                     </t>
                     <t t-else="">
                         <h1>Réservation confirmée</h1>
-                        <p>Référence <strong t-esc="booking.name"/></p>
-                        <p><span t-esc="booking.lot_id.product_id.name"/> · <span t-esc="rate.warehouse_id.name"/></p>
-                        <p>Prix hors taxes <strong t-esc="price"/> · Caution à régler au comptoir <strong t-esc="deposit"/></p>
+                        <p>Gardez la référence <strong t-esc="booking.name"/> pour le retrait en magasin.</p>
+                        <p><span t-esc="booking.lot_id.product_id.name"/> · <span t-esc="rate.storefront_name or rate.warehouse_id.name"/></p>
+                        <p>Location <strong t-esc="price"/> HT · Caution au comptoir <strong t-esc="deposit"/></p>
                     </t>
-                    <a t-att-href="return_path" class="btn btn-outline-primary">Revenir aux vélos</a>
-                </section>
-            </main>
+                    <a t-att-href="return_path" class="velo-button velo-button-outline">Revenir aux vélos</a>
+                </div>
+            </div>
         </t>
     </template>
 </odoo>

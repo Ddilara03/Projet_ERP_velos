@@ -27,6 +27,8 @@
                         <field name="warehouse_id"/>
                         <field name="timezone"/>
                         <field name="website_id"/>
+                        <field name="storefront_name"/>
+                        <field name="storefront_currency_id"/>
                     </group>
                     <group string="Montants hors taxes">
                         <field name="day_price"/>

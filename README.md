@@ -40,9 +40,9 @@ Le fichier `compose.yaml` sert au développement local : la base PostgreSQL et l
 3. Installer **Location de vélos**. Le module installe aussi Inventaire, Site Web et Facturation.
 4. Créer une branche pour chaque changement et proposer une pull request pour que les autres membres puissent le relire.
 
-## Location de démonstration
+## Catalogue et location de vélos
 
-Ouvrir [/location-velos](http://localhost:8070/location-velos) pour voir le parc configuré. Le comptoir et le site utilisent les mêmes réservations. Le prix est fixé à la confirmation. Le vendeur enregistre la caution, le départ et le retour. Le technicien valide le contrôle et le gestionnaire de facturation prépare la facture de location et des éventuels dégâts. Le [guide de location](docs/recette_location.md) décrit les réglages, les essais et les règles de démonstration.
+Ouvrir [/location-velos](http://localhost:8070/location-velos) pour voir le catalogue Échappée Vélo. Le site affiche les produits activés dans leur onglet **Catalogue de location** et présents dans le magasin. Le comptoir et le site utilisent les mêmes réservations. Le prix est fixé à la confirmation. Le vendeur enregistre la caution, le départ et le retour. Le technicien valide le contrôle et le gestionnaire de facturation prépare la facture de location et des éventuels dégâts. Le [guide de location](docs/recette_location.md) décrit la configuration et les essais.
 
 ## Prochaines étapes du cours
 

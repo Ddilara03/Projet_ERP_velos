@@ -15,7 +15,8 @@ class TestRentalWebsite(HttpCase):
         company = website.company_id
         warehouse = self.env["stock.warehouse"].search([("company_id", "=", company.id)], limit=1)
         product = self.env["product.product"].create({
-            "name": "Vélo web test", "is_storable": True, "tracking": "serial",
+            "name": "Vélo web test", "is_storable": True, "tracking": "serial", "rental_web_visible": True,
+            "rental_price_factor": 1.28,
         })
         lot = self.env["stock.lot"].create({
             "name": "VELO-WEB-TEST", "product_id": product.id, "bike_use": "rental",
@@ -24,6 +25,7 @@ class TestRentalWebsite(HttpCase):
         service = self.env["product.product"].create({"name": "Service location web", "type": "service"})
         self.env["velo.rental.rate"].create({
             "warehouse_id": warehouse.id, "website_id": website.id, "timezone": "UTC",
+            "storefront_currency_id": self.env.ref("base.EUR").id,
             "day_price": 25, "week_price": 100, "month_price": 300, "deposit_amount": 100,
             "rental_product_id": service.id, "damage_product_id": service.id,
         })
@@ -37,7 +39,7 @@ class TestRentalWebsite(HttpCase):
         url = "/location-velos?" + urlencode(search)
         public = self.url_open(url, timeout=60)
         self.assertEqual(public.status_code, 200, public.text[:500])
-        self.assertIn("VELO-WEB-TEST", public.text)
+        self.assertIn("Vélo web test", public.text)
         self.assertIn("Se connecter pour réserver", public.text)
 
         self.authenticate(portal.login, portal.login)
@@ -55,6 +57,8 @@ class TestRentalWebsite(HttpCase):
         self.assertEqual(booking.state, "confirmed")
         self.assertEqual(booking.channel, "web")
         self.assertEqual(booking.partner_id, portal.partner_id)
+        self.assertEqual(booking.currency_id, self.env.ref("base.EUR"))
+        self.assertEqual(booking.rental_price, 32)
         counter = rentals.create({
             "partner_id": portal.partner_id.id, "lot_id": lot.id, "warehouse_id": warehouse.id,
             "date_start": start, "date_end": end,
@@ -63,3 +67,9 @@ class TestRentalWebsite(HttpCase):
             counter.action_confirm()
         repeated = self.url_open("/location-velos/reserver", data=payload, timeout=60)
         self.assertEqual(repeated.status_code, 409, repeated.text[:500])
+        product.rental_web_visible = False
+        filtered = self.url_open("/location-velos?" + urlencode({"magasin": warehouse.id}), timeout=60)
+        self.assertNotIn("Vélo web test", filtered.text)
+        hidden = self.url_open("/location-velos/reserver", data=payload, timeout=60)
+        self.assertEqual(hidden.status_code, 409, hidden.text[:500])
+        self.assertIn("n'est plus disponible dans ce magasin", html.fromstring(hidden.content).text_content())

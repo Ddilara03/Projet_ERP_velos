@@ -22,7 +22,8 @@ class VeloRental(models.Model):
     departure_note = fields.Text(string="État au départ")
     return_note = fields.Text(string="État au retour")
     inspection_note = fields.Text(string="Conclusion du contrôle")
-    currency_id = fields.Many2one(related="company_id.currency_id")
+    rate_currency_id = fields.Many2one("res.currency", readonly=True, copy=False)
+    currency_id = fields.Many2one("res.currency", compute="_compute_currency")
     billed_days = fields.Integer("Jours facturés", readonly=True, copy=False)
     rental_price = fields.Monetary("Prix de la location hors taxes", readonly=True, copy=False)
     rental_product_id = fields.Many2one("product.product", readonly=True, copy=False, check_company=True)
@@ -51,8 +52,14 @@ class VeloRental(models.Model):
     def _system_fields(self):
         return {
             "actual_departure", "actual_return", "billed_days", "rental_price", "deposit_amount",
-            "deposit_received_at", "deposit_returned_at", "invoice_id", "rental_product_id", "damage_product_id",
+            "deposit_received_at", "deposit_returned_at", "invoice_id", "rental_product_id",
+            "damage_product_id", "rate_currency_id",
         }
+
+    @api.depends("rate_currency_id", "company_id.currency_id")
+    def _compute_currency(self):
+        for rental in self:
+            rental.currency_id = rental.rate_currency_id or rental.company_id.currency_id
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -190,9 +197,10 @@ class VeloRental(models.Model):
             rate = self.env["velo.rental.rate"].sudo().search([("warehouse_id", "=", self.warehouse_id.id)])
             if not rate:
                 raise ValidationError(_("Configurez les tarifs de location pour ce magasin."))
-            days, price = rate._quote(self.date_start, self.date_end)
+            days, price = rate._quote(self.date_start, self.date_end, self.lot_id.product_id)
             vals.update(billed_days=days, rental_price=price, deposit_amount=rate.deposit_amount,
-                        rental_product_id=rate.rental_product_id.id, damage_product_id=rate.damage_product_id.id)
+                        rental_product_id=rate.rental_product_id.id, damage_product_id=rate.damage_product_id.id,
+                        rate_currency_id=rate.currency_id.id)
         elif target == "ongoing":
             departure_time = fields.Datetime.now()
             if not self.date_start <= departure_time < self.date_end:
@@ -299,6 +307,7 @@ class VeloRental(models.Model):
             invoice = self.env["account.move"].with_company(self.company_id).create({
                 "move_type": "out_invoice", "partner_id": self.partner_id.id,
                 "invoice_origin": self.name, "invoice_date": fields.Date.context_today(self), "invoice_line_ids": lines,
+                "currency_id": self.currency_id.id,
             })
             super().write({"invoice_id": invoice.id})
         return {
