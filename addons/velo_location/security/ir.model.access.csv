@@ -3,3 +3,8 @@ access_velo_rental_seller,velo.rental seller,model_velo_rental,group_rental_sell
 access_velo_rental_technician,velo.rental technician,model_velo_rental,group_rental_technician,1,1,0,0
 access_stock_lot_rental_seller,stock.lot rental seller,stock.model_stock_lot,group_rental_seller,1,0,0,0
 access_stock_lot_rental_technician,stock.lot rental technician,stock.model_stock_lot,group_rental_technician,1,0,0,0
+access_velo_rate_admin,velo.rental.rate admin,model_velo_rental_rate,base.group_system,1,1,1,1
+access_velo_rate_seller,velo.rental.rate seller,model_velo_rental_rate,group_rental_seller,1,0,0,0
+access_velo_rental_report_seller,velo.rental.report seller,model_velo_rental_report,group_rental_seller,1,1,1,1
+access_warehouse_rental_seller,stock.warehouse rental seller,stock.model_stock_warehouse,group_rental_seller,1,0,0,0
+access_warehouse_rental_technician,stock.warehouse rental technician,stock.model_stock_warehouse,group_rental_technician,1,0,0,0

@@ -1,4 +1,5 @@
 from datetime import timedelta
+from unittest.mock import patch
 
 from odoo import fields
 from odoo.exceptions import ValidationError
@@ -9,6 +10,7 @@ class TestRental(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.warehouse = cls.env["stock.warehouse"].search([("company_id", "=", cls.env.company.id)], limit=1)
         cls.product = cls.env["product.product"].create({
             "name": "Vélo test",
             "is_storable": True,
@@ -20,11 +22,20 @@ class TestRental(TransactionCase):
             "bike_use": "rental",
         })
         cls.partner = cls.env["res.partner"].create({"name": "Client test"})
+        cls.env["stock.quant"]._update_available_quantity(
+            cls.product, cls.warehouse.lot_stock_id, 1, lot_id=cls.lot,
+        )
+        service = cls.env["product.product"].create({"name": "Location test", "type": "service"})
+        cls.rate = cls.env["velo.rental.rate"].create({
+            "warehouse_id": cls.warehouse.id, "day_price": 25, "week_price": 100, "month_price": 300,
+            "deposit_amount": 0, "rental_product_id": service.id, "damage_product_id": service.id,
+        })
 
     def _rental(self, start, end):
         return self.env["velo.rental"].create({
             "partner_id": self.partner.id,
             "lot_id": self.lot.id,
+            "warehouse_id": self.warehouse.id,
             "date_start": start,
             "date_end": end,
         })
@@ -75,3 +86,73 @@ class TestRental(TransactionCase):
         rental = self._rental("2026-12-10 09:00:00", "2026-12-12 09:00:00")
         with self.assertRaises(ValidationError):
             rental.action_confirm()
+
+    def test_move_changes_store_and_confirmed_rental_prevents_transfer(self):
+        other_store = self.env["stock.warehouse"].create({"name": "Autre magasin", "code": "AST"})
+        now = fields.Datetime.now()
+        rental = self._rental(now + timedelta(days=1), now + timedelta(days=2))
+        rental.warehouse_id = other_store
+        with self.assertRaisesRegex(ValidationError, "stock du magasin"):
+            rental.action_confirm()
+        rental.warehouse_id = self.warehouse
+        rental.action_confirm()
+        move = self.env["stock.move"].create({
+            "product_id": self.product.id,
+            "product_uom_qty": 1,
+            "product_uom": self.product.uom_id.id,
+            "location_id": self.warehouse.lot_stock_id.id,
+            "location_dest_id": other_store.lot_stock_id.id,
+        })
+        move._action_confirm()
+        self.env["stock.move.line"].create({
+            "move_id": move.id, "product_id": self.product.id, "product_uom_id": self.product.uom_id.id,
+            "lot_id": self.lot.id, "location_id": move.location_id.id, "location_dest_id": move.location_dest_id.id,
+            "quantity": 1, "picked": True,
+        })
+        with self.assertRaisesRegex(ValidationError, "doit rester affecté"), self.env.cr.savepoint():
+            move._action_done()
+        rental.action_cancel()
+        move._action_done()
+        self.assertNotIn(self.lot, rental._stock_bikes(self.warehouse))
+        self.assertIn(self.lot, rental._stock_bikes(other_store))
+
+    def test_price_snapshot_and_deposit(self):
+        self.rate.deposit_amount = 100
+        now = fields.Datetime.now()
+        rental = self._rental(now - timedelta(minutes=5), now + timedelta(days=6))
+        rental.action_confirm()
+        self.assertEqual((rental.billed_days, rental.rental_price, rental.deposit_amount), (7, 100, 100))
+        self.rate.deposit_amount = 200
+        self.assertEqual(rental.deposit_amount, 100)
+        rental.departure_note = "Bon état"
+        with self.assertRaisesRegex(ValidationError, "réception de la caution"):
+            rental.action_start()
+        rental.deposit_receipt_ref = "Reçu test"
+        rental.action_receive_deposit()
+        rental.action_start()
+        with self.assertRaises(ValidationError):
+            rental.action_return_deposit()
+        rental.return_note = "Bon état"
+        rental.action_return()
+        rental.inspection_note = "Conforme"
+        rental.action_approve_inspection()
+        rental.deposit_return_ref = "Restitution test"
+        rental.action_return_deposit()
+        self.assertTrue(rental.deposit_returned_at)
+
+    def test_occupancy_uses_actual_hours_in_selected_period(self):
+        now = fields.Datetime.now()
+        start = now - timedelta(hours=4)
+        rental = self._rental(start, now)
+        rental.action_confirm()
+        rental.departure_note = "Bon état"
+        with patch.object(fields.Datetime, "now", return_value=start + timedelta(hours=1)):
+            rental.action_start()
+        rental.return_note = "Bon état"
+        with patch.object(fields.Datetime, "now", return_value=start + timedelta(hours=2)):
+            rental.action_return()
+        report = self.env["velo.rental.report"].create({
+            "warehouse_id": self.warehouse.id, "date_start": start, "date_end": now,
+        })
+        report.action_compute()
+        self.assertEqual((report.bike_count, report.rented_hours, report.occupancy), (1, 1, 25))

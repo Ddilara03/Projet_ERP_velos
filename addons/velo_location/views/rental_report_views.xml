@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_velo_rental_report" model="ir.ui.view">
+        <field name="name">velo.rental.report.form</field>
+        <field name="model">velo.rental.report</field>
+        <field name="arch" type="xml">
+            <form string="Occupation du parc">
+                <header>
+                    <button name="action_compute" type="object" string="Calculer" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="warehouse_id"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </group>
+                    <p class="text-muted">Les heures de location réelles sont rapportées à la capacité du parc actuellement affecté au magasin.</p>
+                    <group string="Résultat">
+                        <field name="bike_count"/>
+                        <field name="rented_hours"/>
+                        <field name="capacity_hours"/>
+                        <field name="occupancy"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_velo_rental_report" model="ir.actions.act_window">
+        <field name="name">Occupation du parc</field>
+        <field name="res_model">velo.rental.report</field>
+        <field name="view_mode">form</field>
+    </record>
+    <menuitem id="menu_velo_rental_report" name="Occupation du parc" parent="menu_velo_rental_root"
+              action="action_velo_rental_report" groups="velo_location.group_rental_seller" sequence="30"/>
+</odoo>

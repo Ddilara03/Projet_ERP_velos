@@ -8,8 +8,10 @@
                 <field name="name"/>
                 <field name="partner_id"/>
                 <field name="lot_id"/>
+                <field name="warehouse_id"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
+                <field name="channel" optional="show"/>
                 <field name="state"/>
             </list>
         </field>
@@ -35,13 +37,26 @@
                             groups="velo_location.group_rental_technician" invisible="state != 'maintenance'"/>
                     <button name="action_cancel" type="object" string="Annuler"
                             groups="velo_location.group_rental_seller" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_receive_deposit" type="object" string="Confirmer la réception de la caution"
+                            groups="velo_location.group_rental_seller"
+                            invisible="state != 'confirmed' or not deposit_amount or deposit_received_at"/>
+                    <button name="action_return_deposit" type="object" string="Confirmer la restitution de la caution"
+                            groups="velo_location.group_rental_seller"
+                            invisible="state not in ('done', 'cancelled') or not deposit_received_at or deposit_returned_at"/>
+                    <button name="action_invoice" type="object" string="Créer ou ouvrir la facture"
+                            groups="account.group_account_invoice" invisible="state != 'done' or not billed_days"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
                     <group>
                         <field name="name"/>
                         <field name="partner_id" readonly="state != 'draft'"/>
-                        <field name="lot_id" domain="[('bike_use', '=', 'rental')]" readonly="state != 'draft'"/>
+                        <field name="company_id" invisible="1"/>
+                        <field name="warehouse_id" required="state == 'draft'" readonly="state != 'draft'"/>
+                        <field name="available_lot_ids" invisible="1"/>
+                        <field name="lot_id" domain="[('id', 'in', available_lot_ids)]" readonly="state != 'draft'"
+                               options="{'no_create': True}"/>
+                        <field name="channel" readonly="1"/>
                         <field name="date_start" readonly="state != 'draft'"/>
                         <field name="date_end" readonly="state != 'draft'"/>
                         <field name="actual_departure"/>
@@ -52,6 +67,24 @@
                         <field name="return_note" readonly="state != 'ongoing'"/>
                         <field name="inspection_note" readonly="state != 'inspection'"
                                groups="velo_location.group_rental_technician"/>
+                        <field name="damage_amount" readonly="state != 'inspection'"
+                               groups="velo_location.group_rental_technician"/>
+                        <field name="damage_note" readonly="state != 'inspection'"
+                               groups="velo_location.group_rental_technician"/>
+                    </group>
+                    <group string="Prix et caution" invisible="state == 'draft'">
+                        <field name="currency_id" invisible="1"/>
+                        <field name="billed_days"/>
+                        <field name="rental_price"/>
+                        <field name="deposit_amount"/>
+                        <field name="deposit_receipt_ref" invisible="not deposit_amount"
+                               readonly="state != 'confirmed' or deposit_received_at"
+                               placeholder="Référence du reçu ou de l'opération"/>
+                        <field name="deposit_received_at" invisible="not deposit_amount"/>
+                        <field name="deposit_return_ref" invisible="not deposit_received_at"
+                               readonly="state not in ('done', 'cancelled') or deposit_returned_at"/>
+                        <field name="deposit_returned_at" invisible="not deposit_received_at"/>
+                        <field name="invoice_id"/>
                     </group>
                 </sheet>
             </form>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_velo_rental_company" model="ir.rule">
+        <field name="name">Locations des sociétés actives</field>
+        <field name="model_id" ref="model_velo_rental"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_velo_rate_company" model="ir.rule">
+        <field name="name">Tarifs de location des sociétés actives</field>
+        <field name="model_id" ref="model_velo_rental_rate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="website_rental" name="Location de vélos">
+        <t t-call="website.layout">
+            <main id="wrap">
+                <section class="container py-5">
+                    <h1>Louer un vélo</h1>
+                    <p class="lead">Choisissez votre magasin et vos dates pour voir les vélos disponibles.</p>
+                    <t t-if="rates">
+                        <form method="get" action="/location-velos" class="row g-3 align-items-end mb-4">
+                            <div class="col-md-3">
+                                <label for="rental-store" class="form-label">Magasin</label>
+                                <select id="rental-store" name="magasin" class="form-select" required="required">
+                                    <option value="" t-att-selected="not rate">Choisir un magasin</option>
+                                    <option t-foreach="rates" t-as="choice" t-att-value="choice.warehouse_id.id"
+                                            t-att-selected="choice == rate" t-esc="choice.warehouse_id.name"/>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="rental-start" class="form-label">Départ</label>
+                                <input id="rental-start" name="debut" type="datetime-local" t-att-value="debut"
+                                       class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="rental-end" class="form-label">Retour</label>
+                                <input id="rental-end" name="fin" type="datetime-local" t-att-value="fin"
+                                       class="form-control" required="required"/>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100">Voir les disponibilités</button>
+                            </div>
+                        </form>
+                        <p t-if="error" class="alert alert-warning" role="alert" t-esc="error"/>
+                        <t t-if="rate">
+                            <p class="text-muted">Horaires du magasin · <span t-esc="rate.timezone"/></p>
+                            <h2 class="h4 mt-4" t-if="days">Vélos disponibles</h2>
+                            <h2 class="h4 mt-4" t-else="">Le parc du magasin</h2>
+                            <p>
+                                Jour <strong t-esc="money(rate.day_price)"/> ·
+                                Semaine <strong t-esc="money(rate.week_price)"/> ·
+                                30 jours <strong t-esc="money(rate.month_price)"/> hors taxes
+                            </p>
+                            <p t-if="not bikes">Aucun vélo trouvé pour ce magasin et cette période.</p>
+                            <div class="row g-3" t-if="bikes">
+                                <div class="col-md-6 col-lg-4" t-foreach="bikes" t-as="bike">
+                                    <article class="card h-100">
+                                        <div class="card-body d-flex flex-column">
+                                            <h3 class="h5" t-esc="bike.product_id.name"/>
+                                            <p class="text-muted" t-esc="bike.name"/>
+                                            <p t-if="days" class="mb-1">
+                                                <strong t-esc="price_label"/> hors taxes
+                                                pour <span t-esc="days"/> jour(s) facturé(s)
+                                            </p>
+                                            <p class="mb-3">Caution <span t-esc="money(rate.deposit_amount)"/></p>
+                                            <a t-if="days and is_visitor" class="mt-auto btn btn-outline-primary"
+                                               t-att-href="login_path">Se connecter pour réserver</a>
+                                            <form t-if="days and not is_visitor" method="post" class="mt-auto"
+                                                  action="/location-velos/reserver">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <input type="hidden" name="magasin" t-att-value="rate.warehouse_id.id"/>
+                                                <input type="hidden" name="debut" t-att-value="debut"/>
+                                                <input type="hidden" name="fin" t-att-value="fin"/>
+                                                <input type="hidden" name="velo" t-att-value="bike.id"/>
+                                                <button type="submit" class="btn btn-outline-primary w-100">Réserver ce vélo</button>
+                                            </form>
+                                        </div>
+                                    </article>
+                                </div>
+                            </div>
+                        </t>
+                    </t>
+                    <p t-else="" class="alert alert-info">La réservation en ligne n'est pas encore ouverte sur ce site.</p>
+                </section>
+            </main>
+        </t>
+    </template>
+    <template id="website_rental_result" name="Résultat de la réservation">
+        <t t-call="website.layout">
+            <main id="wrap">
+                <section class="container py-5">
+                    <t t-if="error">
+                        <h1>Réservation indisponible</h1>
+                        <p class="alert alert-warning" role="alert" t-esc="error"/>
+                    </t>
+                    <t t-else="">
+                        <h1>Réservation confirmée</h1>
+                        <p>Référence <strong t-esc="booking.name"/></p>
+                        <p><span t-esc="booking.lot_id.product_id.name"/> · <span t-esc="rate.warehouse_id.name"/></p>
+                        <p>Prix hors taxes <strong t-esc="price"/> · Caution à régler au comptoir <strong t-esc="deposit"/></p>
+                    </t>
+                    <a t-att-href="return_path" class="btn btn-outline-primary">Revenir aux vélos</a>
+                </section>
+            </main>
+        </t>
+    </template>
+</odoo>

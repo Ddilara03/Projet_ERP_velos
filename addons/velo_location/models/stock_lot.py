@@ -18,6 +18,15 @@ class StockLot(models.Model):
         copy=False,
     )
     bike_condition_note = fields.Text(string="Précisions sur l'état")
+    rental_stock_revision = fields.Integer(default=0, copy=False)
+
+    def _lock_rental_stock(self):
+        # A write makes concurrent operations retry with a fresh transaction snapshot.
+        for lot in self.sorted("id"):
+            self.env.cr.execute(
+                "UPDATE stock_lot SET rental_stock_revision = COALESCE(rental_stock_revision, 0) + 1 WHERE id = %s",
+                [lot.id],
+            )
 
     @api.constrains("name", "product_id", "bike_use")
     def _check_bike_serial(self):
@@ -35,9 +44,11 @@ class StockLot(models.Model):
     def write(self, vals):
         if "bike_use" in vals and vals["bike_use"] != "rental":
             rental_lots = self.filtered(lambda lot: lot.bike_use == "rental")
-            if rental_lots and self.env["velo.rental"].search_count([
+            rental_lots._lock_rental_stock()
+            if rental_lots and self.env["velo.rental"].sudo().search_count([
                 ("lot_id", "in", rental_lots.ids),
-                ("state", "in", ["confirmed", "ongoing", "inspection", "maintenance"]),
+                "|", ("state", "in", ["ongoing", "inspection", "maintenance"]),
+                "&", ("state", "=", "confirmed"), ("date_end", ">", fields.Datetime.now()),
             ]):
                 raise ValidationError(_(
                     "Impossible de changer l'usage d'un vélo avec une location ou un contrôle ouvert."

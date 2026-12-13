@@ -41,4 +41,4 @@ Ce document reprend les réponses de la première discussion client et les sché
 
 ## Limites techniques actuelles
 
-Le module de location ne déplace ni ne réserve les stocks Odoo. Une vente ou un transfert standard peut donc encore utiliser un vélo réservé. Le contrôle de chevauchement est fait dans l'ORM, sans verrou de concurrence entre deux transactions simultanées. Ces deux points doivent être résolus avant une utilisation réelle et avant d'ouvrir la réservation au site web.
+La location vérifie le stock du magasin, bloque les sorties incompatibles lors de leur validation dans Inventaire et sérialise les opérations sur le numéro de série. La réservation n'effectue pas de transfert et la caution est suivie par références de réception et de restitution. Le périmètre de déploiement, les règles commerciales et le traitement comptable définitif de la caution restent à valider. Voir le [guide de location](recette_location.md).

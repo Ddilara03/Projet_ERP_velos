@@ -44,13 +44,11 @@ flowchart LR
     F -->|Conforme| G[Vélo de nouveau disponible]
     F -->|Défaut| H[Entretien ou réparation]
     H --> F
-    C -. à développer .-> I[Tarif et caution]
-    E -. à développer .-> J[Restitution de caution ou facturation des dégâts]
+    C --> I[Tarif et caution à enregistrer au départ]
+    G --> J[Restitution de caution et facture avec dégâts éventuels]
 ```
 
-**Déjà démontré par `velo_location` :** vélo identifié par numéro de série, période sans chevauchement avec une réservation confirmée, états brouillon → confirmé → en location → à contrôler → terminé ou entretien, notes de départ/retour, départ refusé hors période prévue, rôles vendeur/technicien. La [recette](recette_location.md) décrit les essais.
-
-**Écart majeur :** la réservation ne crée aucun mouvement ni aucune réservation de stock. Une vente ou un transfert standard n'est pas encore bloqué par cette réservation. Le site, le POS, les prix, la caution, les dégâts et les factures ne sont pas reliés au prototype. Le contrôle des chevauchements n'est pas protégé contre deux confirmations simultanées. Ce parcours ne prouve donc pas la disponibilité réelle d'un vélo.
+Le module `velo_location` utilise une configuration et un stock par magasin. Le comptoir et la page Web partagent le même contrôle de réservation. Les sorties incompatibles sont bloquées à la validation dans Inventaire. Le [guide et la recette](recette_location.md) indiquent les tests et les règles appliquées pour la démonstration.
 
 ### Flux 3 — Réserver/acheter sur le site et retirer en magasin
 
@@ -79,11 +77,11 @@ Le retrait en magasin et l'affichage du stock par entrepôt figurent dans la doc
 | B3 | Achats fournisseurs et réapprovisionnement | **Standard à configurer** : Achats, fournisseurs et règles de réapprovisionnement [S2]. | Essayer une règle sur une pièce et vérifier la demande de prix créée. | Seuils et fournisseur pilote. |
 | C1 | Assemblage des vélos en pièces | **Standard à configurer** : Fabrication, nomenclature et ordre de fabrication [S3]. | Essayer un vélo fini suivi en série avec une configuration de pièces variable ; vérifier consommation des pièces. Le client ne demande pas de fabrication sur mesure. | Nomenclature et étapes de montage à présenter. |
 | C2 | SAV, entretiens et historique des réparations | **Standard à essayer** : Réparations suit produit et numéro de série [S8]. **Prototype** : état « entretien » après location. | Relier la fiche client/vélo, le retour, la réparation et sa facturation éventuelle. | Définir garantie, révision, réparation payante et historique attendu. |
-| D1 | Réserver un vélo précis au comptoir | **Prototype réalisé** dans `velo_location`. | Relier chaque numéro de série à son magasin et au stock réel. | Valider ce parcours et son intégration Stock. |
-| D2 | Réserver le même vélo en ligne | **Écart à développer ou adapter**. | Page de choix, disponibilité par période, création sécurisée de réservation. | Valider l'affichage du numéro de série au public. |
-| D3 | Tarifs jour/semaine/mois dégressifs | **Écart à étudier**. | Grille, calcul des jours, arrondis, dépassements et taxes non définis. | Faire approuver un tableau de prix et des exemples chiffrés. |
-| D4 | État au départ et retour, contrôle obligatoire | **Prototype réalisé** pour des notes et états internes. | Photos, checklist détaillée et liaison avec Réparations restent à préciser. | Valider les champs et le responsable du contrôle. |
-| D5 | Caution, remboursement, dégâts | **Écart à étudier**. | Aucun encaissement, remboursement ou facture automatique dans le module. | Fixer montants, moyens de paiement et règles de dégâts. |
+| D1 | Réserver un vélo précis au comptoir | **Sur mesure**. Magasin, stock, numéro de série et disponibilité. | Tester avec les emplacements du réseau. | Valider les règles de transfert et de changement d'usage. |
+| D2 | Réserver le même vélo en ligne | **Sur mesure**. Page de réservation pour un client connecté. | Confirmer sur le même calendrier que le comptoir. | Valider les magasins et les vélos affichés sur le site. |
+| D3 | Tarifs jour/semaine/mois dégressifs | **Sur mesure**. Grille par magasin et prix enregistré à la confirmation. | Tarifs d'exemple dans la démo. | Faire approuver le tarif, les arrondis et les dépassements. |
+| D4 | État au départ et retour, contrôle obligatoire | **Sur mesure**. Constats, contrôle et passage en entretien. | Tester le retour avec et sans défaut. | Valider le détail du constat et la liaison éventuelle à Réparations. |
+| D5 | Caution, remboursement, dégâts | **Sur mesure et Facturation standard**. Suivi de la caution par références et facture Odoo. | Tester les deux cas de retour et valider la facture en base de test. | Valider les montants, les moyens de paiement et la comptabilisation définitive. |
 | E1 | Pistes et opportunités CRM | **Standard à configurer** : pipeline et équipes commerciales [S6]. | Répartir les leads entre siège et magasins ; vérifier les droits. | Définir les équipes et les étapes du pipeline. |
 | E2 | Événements vélo | **Standard à essayer** : Événements [S9]. | Créer un événement pilote et un formulaire d'inscription. | Choisir essai, randonnée ou salon pour la démonstration. |
 | E3 | E-mailing commercial | **Standard à essayer** : E-mail Marketing [S10]. | Listes, consentement et désinscription à vérifier avant envoi. | Choisir une campagne de test sans vrais destinataires. |
@@ -93,9 +91,9 @@ Le retrait en magasin et l'affichage du stock par entrepôt figurent dans la doc
 | T2 | Accès vendeur, technicien, comptable, direction | **Prototype partiel** : groupes vendeur et technicien pour la location. | Droits sur coûts d'achat, clients, comptes, RH et visibilité entre magasins à tester. | Faire approuver une matrice de droits par rôle. |
 | T3 | Client VIP : plus de 3 000 € d'achats, remise 1 % | **Écart à étudier** : listes de prix standard possibles [S7], calcul automatique du seuil absent de notre module. | Définir l'assiette du seuil et les avoirs/locations inclus. | Valider la règle avant automatisation. |
 | T4 | Vélos d'occasion, taille et critères | **Standard à configurer, à vérifier** : produits, attributs et variantes. | Enregistrer l'état d'un vélo d'occasion et filtrer par taille sans valeurs codées en dur. | Valider les attributs utiles et la représentation d'une unité sérialisée. |
-| T5 | Taux d'occupation de la location | **Écart à étudier** : le prototype conserve les périodes, sans tableau de bord. | Calculer un indicateur sur une période et une portée définies, sans confondre réservation et sortie réelle. | Valider formule, filtres et niveau vélo/magasin/réseau. |
+| T5 | Taux d'occupation de la location | **Sur mesure**. Heures louées sur le parc actuel du magasin. | Tester avec une location connue et contrôler le résultat sur une période. | Valider la formule et la portée attendue. |
 
-Les mentions « standard » désignent une piste de configuration, **pas une installation déjà faite**. À ce jour, l'instance de test démontre surtout Stock (dépendance du module) et le parcours interne `velo_location`.
+Les mentions « standard » désignent une piste de configuration. Les choix de démo de la location et leurs limites sont détaillés dans le [guide](recette_location.md).
 
 ## 4. Décisions à obtenir lors de la rencontre client
 
