@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="after_sale" model="survey.survey">
+        <field name="title">Satisfaction après vente vélo</field>
+    </record>
+    <record id="sale_scale" model="survey.question">
+        <field name="survey_id" ref="after_sale"/>
+        <field name="title">Êtes-vous satisfait de votre achat ?</field>
+        <field name="question_type">scale</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="sale_comment" model="survey.question">
+        <field name="survey_id" ref="after_sale"/>
+        <field name="title">Que pouvons-nous améliorer ?</field>
+        <field name="question_type">text_box</field>
+        <field name="sequence">20</field>
+    </record>
+</odoo>

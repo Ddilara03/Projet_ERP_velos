@@ -1,0 +1,411 @@
+
+<odoo>
+    <data>
+        <!-- ==================== CONTACT VIEWS ==================== -->
+        <!-- These pages show and edit the people in the app. -->
+
+        <!-- A short table of contacts. -->
+        <record id="view_openacademy_contact_list" model="ir.ui.view">
+            <field name="name">openacademy.contact.list</field>
+            <field name="model">openacademy.contact</field>
+            <field name="arch" type="xml">
+                <list string="Contacts">
+                    <field name="name"/>
+                    <field name="email"/>
+                    <field name="phone"/>
+                    <field name="birthday_date"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- A page with the details for one person. -->
+        <record id="view_openacademy_contact_form" model="ir.ui.view">
+            <field name="name">openacademy.contact.form</field>
+            <field name="model">openacademy.contact</field>
+            <field name="arch" type="xml">
+                <form string="Contact">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name" placeholder="Full name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="email" widget="email"/>
+                                <field name="phone" widget="phone"/>
+                                <field name="birthday_date"/>
+                            </group>
+                            <group>
+                                <field name="photo"
+                                       widget="image"
+                                       class="oe_avatar"
+                                       options="{'size': [160, 160]}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Participant Sessions">
+                                <field name="session_ids"
+                                       widget="many2many_tags"/>
+                            </page>
+                            <page string="Teaching Sessions">
+                                <field name="teaching_session_ids">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="course_id"/>
+                                        <field name="date_start"/>
+                                        <field name="date_stop"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- This tells Odoo which contact pages to open. -->
+        <record id="action_openacademy_contacts"
+                model="ir.actions.act_window">
+            <field name="name">Contacts</field>
+            <field name="res_model">openacademy.contact</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Add your first contact
+                </p>
+                <p>
+                    Contacts can be teachers, course managers or participants.
+                </p>
+            </field>
+        </record>
+
+        <!-- ==================== COURSE VIEWS ==================== -->
+        <!-- These pages show courses and the sessions inside each one. -->
+
+        <!-- A short table of courses. -->
+        <record id="view_openacademy_course_list" model="ir.ui.view">
+            <field name="name">openacademy.course.list</field>
+            <field name="model">openacademy.course</field>
+            <field name="arch" type="xml">
+                <list string="Courses">
+                    <field name="name"/>
+                    <field name="level"/>
+                    <field name="responsible_id"/>
+                    <field name="session_count"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- A page for editing one course and seeing its sessions. -->
+        <record id="view_openacademy_course_form" model="ir.ui.view">
+            <field name="name">openacademy.course.form</field>
+            <field name="model">openacademy.course</field>
+            <field name="arch" type="xml">
+                <form string="Course">
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name"
+                                       placeholder="e.g. Introduction to Python"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="level"/>
+                                <field name="responsible_id"/>
+                            </group>
+                            <group>
+                                <field name="session_count" readonly="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Description">
+                                <field name="description"
+                                       placeholder="Describe the course..."/>
+                            </page>
+                            <page string="Sessions">
+                                <field name="session_ids">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="date_start"/>
+                                        <field name="date_stop"/>
+                                        <field name="teacher_id"/>
+                                        <field name="rate"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- This tells Odoo which course pages to open. -->
+        <record id="action_openacademy_courses"
+                model="ir.actions.act_window">
+            <field name="name">Courses</field>
+            <field name="res_model">openacademy.course</field>
+            <field name="view_mode">list,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Create your first course
+                </p>
+                <p>
+                    Organize your courses and link them to training sessions.
+                </p>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION LIST VIEW ==================== -->
+        <!-- A short table of all the sessions. -->
+
+        <record id="view_openacademy_session_list" model="ir.ui.view">
+            <field name="name">openacademy.session.list</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <list string="Session">
+                    <field name="name"/>
+                    <field name="course_id"/>
+                    <field name="date_start"/>
+                    <field name="date_stop"/>
+                    <field name="rate"/>
+                    <field name="teacher_id"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION FORM VIEW ==================== -->
+        <!-- The main page for one session, with its dates and people. -->
+
+        <record id="view_openacademy_session_form" model="ir.ui.view">
+            <field name="name">openacademy.session.form</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <form string="Training Session">
+                    <header>
+                        <button name="action_confirm"
+                                type="object"
+                                string="Start Course"
+                                class="oe_highlight"
+                                invisible="state != 'draft'"/>
+
+                        <button name="action_done"
+                                type="object"
+                                string="Mark as Done"
+                                invisible="state != 'confirm'"/>
+
+                        <button name="action_cancel"
+                                type="object"
+                                string="Cancel"
+                                invisible="state in ['done', 'cancel']"/>
+
+                        <button name="action_set_draft"
+                                type="object"
+                                string="Reset to Draft"
+                                invisible="state != 'cancel'"/>
+
+                        <field name="state"
+                               widget="statusbar"
+                               statusbar_visible="draft,confirm,done"/>
+                    </header>
+
+                    <sheet>
+                        <div class="oe_title">
+                            <label for="name"/>
+                            <h1>
+                                <field name="name"
+                                       placeholder="Session title"/>
+                            </h1>
+                        </div>
+
+                        <group>
+                            <group string="Schedule">
+                                <field name="date_start"/>
+                                <field name="date_stop"/>
+                                <field name="rate"/>
+                            </group>
+                            <group string="Course &amp; People">
+                                <field name="course_id"/>
+                                <field name="course_level"/>
+                                <field name="teacher_id"/>
+                                <field name="participant_count"
+                                       readonly="1"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Description">
+                                <field name="description"
+                                       placeholder="Describe the session..."/>
+                            </page>
+                            <page string="Participants">
+                                <field name="student_ids"
+                                       widget="many2many_tags"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION SEARCH VIEW ==================== -->
+        <!-- These choices help find sessions or sort them by course or teacher. -->
+
+        <record id="view_session_search" model="ir.ui.view">
+            <field name="name">openacademy.session.search</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <search string="Search Sessions">
+                    <field name="name"/>
+                    <field name="course_id"/>
+                    <field name="teacher_id"/>
+
+                    <filter name="group_course"
+                            string="Group by Course"
+                            context="{'group_by': 'course_id'}"/>
+
+                    <filter name="group_teacher"
+                            string="Group by Teacher"
+                            context="{'group_by': 'teacher_id'}"/>
+                </search>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION CALENDAR VIEW ==================== -->
+        <!-- This puts sessions on a calendar using their start and end days. -->
+
+        <record id="view_session_calendar" model="ir.ui.view">
+            <field name="name">openacademy.session.calendar</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <calendar string="Sessions"
+                          date_start="date_start"
+                          date_stop="date_stop"
+                          color="course_id">
+                    <field name="name"/>
+                    <field name="course_id"/>
+                    <field name="teacher_id"/>
+                </calendar>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION GRAPH VIEW ==================== -->
+        <!-- This draws a simple bar chart to count sessions for each course. -->
+
+        <record id="view_session_graph" model="ir.ui.view">
+            <field name="name">openacademy.session.graph</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <graph string="Sessions" type="bar">
+                    <field name="course_id"/>
+                    <field name="id" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <!-- ==================== SESSION ACTION ==================== -->
+        <!-- This opens sessions in a table, form, calendar, or chart. -->
+
+        <record id="action_openacademy_sessions"
+                model="ir.actions.act_window">
+            <field name="name">Sessions</field>
+            <field name="res_model">openacademy.session</field>
+            <field name="view_mode">list,form,calendar,graph</field>
+            <field name="search_view_id" ref="view_session_search"/>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Schedule your first session
+                </p>
+                <p>
+                    Choose a course, set dates and assign teachers and participants.
+                </p>
+            </field>
+        </record>
+
+        <!-- This is an older extra session page, kept in the file as well. -->
+        <record id="view_session_form" model="ir.ui.view">
+            <field name="name">openacademy.session.form</field>
+            <field name="model">openacademy.session</field>
+            <field name="arch" type="xml">
+                <form string="Session">
+                    <header>
+                        <button name="action_confirm"
+                                type="object"
+                                string="Confirmer"
+                                invisible="state != 'draft'"/>
+
+                        <button name="action_done"
+                                type="object"
+                                string="Terminer"
+                                invisible="state != 'confirm'"/>
+
+                        <button name="action_cancel"
+                                type="object"
+                                string="Annuler"
+                                invisible="state == 'cancel'"/>
+
+                        <button name="action_set_draft"
+                                type="object"
+                                string="Remettre en brouillon"
+                                invisible="state == 'draft'"/>
+
+                        <field name="state"
+                            widget="statusbar"
+                            statusbar_visible="draft,confirm,done,cancel"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="course_id"/>
+                                <field name="teacher_id"/>
+                            </group>
+                            <group>
+                                <field name="date_start"/>
+                                <field name="date_stop"/>
+                                <field name="rate"/>
+                                <field name="course_level" readonly="1"/>
+                            </group>
+                        </group>
+
+                        <group string="Participants">
+                            <field name="student_ids"/>
+                        </group>
+
+                        <field name="participant_count" readonly="1"/>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- ==================== MENUS ==================== -->
+        <!-- These links put Open Academy, Courses, Sessions, and Contacts in the menu. -->
+
+        <menuitem id="menu_openacademy_root"
+                  name="Open Academy"
+                  sequence="10"/>
+
+        <menuitem id="menu_openacademy_courses"
+                  name="Course"
+                  parent="menu_openacademy_root"
+                  action="action_openacademy_courses"
+                  sequence="10"/>
+
+        <menuitem id="menu_openacademy_sessions"
+                  name="Session"
+                  parent="menu_openacademy_root"
+                  action="action_openacademy_sessions"
+                  sequence="20"/>
+
+        <menuitem id="menu_openacademy_contacts"
+                  name="Personne"
+                  parent="menu_openacademy_root"
+                  action="action_openacademy_contacts"
+                  sequence="30"/>
+
+    </data>
+</odoo>

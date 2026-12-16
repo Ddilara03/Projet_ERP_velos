@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="after_repair" model="survey.survey">
+        <field name="title">Satisfaction après réparation vélo</field>
+    </record>
+    <record id="repair_comment" model="survey.question">
+        <field name="survey_id" ref="after_repair"/>
+        <field name="title">Commentaire sur la réparation réalisée</field>
+        <field name="question_type">text_box</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="repair_scale" model="survey.question">
+        <field name="survey_id" ref="after_repair"/>
+        <field name="title">Êtes-vous satisfait de la réparation ?</field>
+        <field name="question_type">scale</field>
+        <field name="sequence">20</field>
+    </record>
+</odoo>

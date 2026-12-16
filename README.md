@@ -50,3 +50,35 @@ Ouvrir [/location-velos](http://localhost:8070/location-velos) pour voir le cata
 - Décrire le flux choisi pour la démonstration, de l'achat au montage puis à la vente ou à la location et à la comptabilisation.
 - Ajouter uniquement les modules et la configuration nécessaires aux besoins validés.
 - Documenter les choix et les manipulations que chaque membre du groupe devra expliquer à l'examen.
+
+## Modules installés et configuration du site
+
+Les sources personnalisées sont dans addons/. Les modules standard Odoo sont fournis par Odoo 19 et ne sont pas copiés dans ce dépôt.
+
+| Module | Rôle |
+| --- | --- |
+| velo_location | Location, stock sérialisé, contrôle, facturation et site |
+| velo_base | Base minimale du projet |
+| repair_survey_automation | Invitation après réparation |
+| velo_feedback | Enquête locale après vente ou passage en caisse |
+| velo_retrait | Adaptation du retrait pour les magasins fictifs |
+| openacademy | Application pédagogique indépendante présente dans l’instance de référence |
+
+Les modules standard comprennent notamment Stock, Site Web, Facturation, Ventes, Point de Vente, Réparations et Sondages. Les dépendances sont déclarées dans les manifestes. Le retrait dépend de website_sale_collect, à vérifier dans votre distribution.
+
+### Recréer le catalogue dans une base de démonstration
+
+Après création de la base erp_velos et installation de Location de vélos, exécuter les scripts dans cet ordre. Ils créent des données de démonstration et modifient la base. Utiliser une base dédiée.
+
+Dans PowerShell, depuis le dépôt avec Docker Compose démarré
+
+```powershell
+Get-Content -Raw -Encoding UTF8 scripts/prepare_rental_catalog.py | docker compose exec -T odoo odoo shell -d erp_velos --no-http
+Get-Content -Raw -Encoding UTF8 scripts/prepare_web_stores.py | docker compose exec -T odoo odoo shell -d erp_velos --no-http
+```
+
+Ouvrir http://localhost:8070/location-velos. Le premier script ajoute le menu Louer un vélo, les services, le magasin pilote, les tarifs et les vélos illustrés. Le second ajoute les dix magasins, leurs grilles et un vélo sérialisé par magasin. Le site et les données de stock sont enregistrés en base. Le script de factures prepare_rental_demo.py est facultatif et crée des opérations de démonstration supplémentaires.
+
+Pour reproduire les autres applications, les installer depuis Applications après mise à jour de la liste. Les manifestes chargent les enquêtes de vente et réparation. Sur une base existante contenant déjà ces enquêtes, vérifier les doublons avant de mettre à jour les modules. Le lien de réponse après réparation reste à vérifier avec les droits du visiteur.
+
+Le prompt de reprise pour les collègues se trouve dans docs/prompt_collegues.md.
